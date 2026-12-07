@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<!--
+  样板间网页模板（示例数据）。复用步骤：
+  1. 替换 6 处 <img src="https://media.doubao.com/..."> 为本方案图片的永久上传链接（生图临时链接会过期）。
+  2. 修改 <script> 内 ZONES 数组：name/zone budget/items[]{n,s,q,price,url}，清单与预算条自动渲染。
+  3. Hero 标题、理念卡、分区图卡文字按方案改写；价格与链接必须来自官网核实结果。
+  4. 单文件自包含：CSS 在 <style>、JS 在 <script>，不要拆分外部文件。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>狭长书房 · 多功能工作室样板方案 | 宜家家居清单</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --cream:#f7f3ec; --paper:#fffdf9; --wood:#b08968; --wood-d:#8a6a48;
+    --brown:#3a2f28; --ink:#2b2622; --muted:#7c7066; --green:#5c6b57;
+    --line:#e7ddd0; --shadow:0 10px 30px rgba(58,47,40,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--cream);color:var(--ink);line-height:1.7}
+  h1,h2,h3,.serif{font-family:"Noto Serif SC",serif}
+  a{color:var(--wood-d);text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,253,249,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:700;color:var(--brown);letter-spacing:.5px}
+  .brand span{color:var(--wood)}
+  .nav-links{display:flex;gap:22px;font-size:14px}
+  .nav-links a{color:var(--muted)}
+  .nav-links a:hover{color:var(--wood-d)}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  /* hero */
+  .hero{position:relative;min-height:78vh;display:flex;align-items:flex-end;color:#fff}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,24,20,.15) 0%,rgba(30,24,20,.72) 100%)}
+  .hero-in{position:relative;z-index:2;padding:64px 24px 56px;width:100%}
+  .hero-tag{display:inline-block;font-size:13px;letter-spacing:3px;border:1px solid rgba(255,255,255,.55);padding:6px 14px;border-radius:999px;margin-bottom:20px}
+  .hero h1{font-size:clamp(30px,5vw,52px);font-weight:900;line-height:1.25;margin-bottom:16px}
+  .hero p{max-width:560px;font-size:16px;color:rgba(255,255,255,.88)}
+  .hero-badge{display:inline-flex;gap:10px;align-items:center;margin-top:26px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:14px 20px}
+  .hero-badge b{font-size:24px;font-family:"Noto Serif SC",serif}
+  .hero-badge small{display:block;font-size:12px;color:rgba(255,255,255,.75)}
+
+  section{padding:72px 0}
+  .sec-head{margin-bottom:36px}
+  .sec-head .kicker{font-size:13px;letter-spacing:3px;color:var(--wood-d);text-transform:uppercase}
+  .sec-head h2{font-size:clamp(24px,3.4vw,34px);font-weight:700;margin-top:8px;color:var(--brown)}
+  .sec-head p{color:var(--muted);max-width:640px;margin-top:10px}
+
+  /* concept cards */
+  .concept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .concept{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+  .concept .num{font-family:"Noto Serif SC",serif;font-size:28px;color:var(--wood)}
+  .concept h3{font-size:19px;margin:10px 0 8px;color:var(--brown)}
+  .concept p{font-size:14.5px;color:var(--muted)}
+  @media(max-width:820px){.concept-grid{grid-template-columns:1fr}}
+
+  /* dual view */
+  .dual{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .view{border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:var(--paper)}
+  .view img{width:100%;height:300px;object-fit:cover;display:block}
+  .view .cap{padding:18px 22px}
+  .view .cap h3{font-size:17px;color:var(--brown)}
+  .view .cap p{font-size:14px;color:var(--muted);margin-top:4px}
+  @media(max-width:820px){.dual{grid-template-columns:1fr}.view img{height:240px}}
+
+  /* zone cards */
+  .zone{display:grid;grid-template-columns:1.1fr 1fr;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:34px}
+  .zone img{width:100%;height:100%;object-fit:cover;min-height:300px}
+  .zone-body{padding:32px 34px}
+  .zone-body .top{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .zone-body h3{font-size:22px;color:var(--brown)}
+  .zone-budget{font-family:"Noto Serif SC",serif;font-size:20px;color:var(--wood-d);white-space:nowrap}
+  .zone-body .use{margin:12px 0 18px;color:var(--muted);font-size:15px}
+  .zone-items{list-style:none;border-top:1px solid var(--line)}
+  .zone-items li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+  .zone-items li .nm{color:var(--ink)}
+  .zone-items li .pr{color:var(--muted);white-space:nowrap}
+  @media(max-width:820px){.zone{grid-template-columns:1fr}.zone img{min-height:220px;height:220px}}
+
+  /* budget summary */
+  .summary{background:var(--brown);color:#f3ece2;border-radius:22px;padding:38px}
+  .sum-row{display:grid;grid-template-columns:160px 1fr 110px;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .sum-row .label{font-size:15px}
+  .bar{height:10px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:999px;background:var(--wood)}
+  .sum-row .val{text-align:right;font-family:"Noto Serif SC",serif}
+  .sum-total{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:22px;border-top:1px solid rgba(255,255,255,.2)}
+  .sum-total b{font-size:30px;font-family:"Noto Serif SC",serif}
+  @media(max-width:720px){.sum-row{grid-template-columns:110px 1fr 90px}}
+
+  /* purchase list */
+  .group{margin-bottom:34px}
+  .group-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+  .group-head h3{font-size:19px;color:var(--brown)}
+  .group-head span{color:var(--wood-d);font-family:"Noto Serif SC",serif}
+  table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14.5px}
+  thead th{background:var(--cream);color:var(--muted);font-weight:500;text-align:left;padding:12px 16px;font-size:13px}
+  tbody td{padding:13px 16px;border-top:1px solid var(--line);vertical-align:middle}
+  tbody tr:hover{background:#fbf7f0}
+  .pname{color:var(--ink)}
+  .pspec{color:var(--muted);font-size:13px}
+  .link-btn{display:inline-block;font-size:13px;border:1px solid var(--wood);color:var(--wood-d);border-radius:8px;padding:5px 12px;white-space:nowrap}
+  .link-btn:hover{background:var(--wood);color:#fff}
+  td.num{text-align:right;white-space:nowrap}
+  @media(max-width:720px){.hide-sm{display:none}table{font-size:13px}tbody td{padding:10px}}
+
+  .note{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--wood);border-radius:14px;padding:22px 26px;color:var(--muted);font-size:14px;margin-top:30px}
+  .note b{color:var(--brown)}
+  footer{padding:36px 24px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">宜家样板间 · <span>书房工作室</span></div>
+    <div class="nav-links">
+      <a href="#concept">设计理念</a>
+      <a href="#views">主视角</a>
+      <a href="#zones">功能分区</a>
+      <a href="#budget">预算总览</a>
+      <a href="#list">购买清单</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HxrobOouqovffzxEM8oc1Poknld" alt="书房工作室入口视角效果图">
+  <div class="wrap hero-in">
+    <span class="hero-tag">NARROW ROOM · HOME OFFICE &amp; LOUNGE</span>
+    <h1>狭长空间，一间两用的<br>书房 · 会客 · 水吧工作室</h1>
+    <p>沿进深方向依次布置工作区、会客休闲区与水吧饮品区，整墙收纳把空隙填满；原木、白与深褐的暖调，借入口玻璃门的自然光把狭长房间拉得通透。</p>
+    <div class="hero-badge">
+      <div><small>整套方案非会员价合计</small><b>¥13,107.90</b></div>
+    </div>
+  </div>
+</header>
+
+<section id="concept">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Design Concept</div>
+      <h2>设计理念</h2>
+      <p>方案以"一室三用、饱满但不堵"为核心：保留原房门窗、空调、暖气片与地砖等固定结构，只更换家具与软装；中央保留通行走道，沿墙做满收纳与功能布置。</p>
+    </div>
+    <div class="concept-grid">
+      <div class="concept">
+        <div class="num">01</div>
+        <h3>自然明亮 · 克制极简</h3>
+        <p>原木桌面、白色柜体与深褐沙发形成暖中性色，墙面留白配挂画横杆；不做繁杂造型，靠采光、材质与绿植营造居家氛围。</p>
+      </div>
+      <div class="concept">
+        <div class="num">02</div>
+        <h3>工作与会客一体</h3>
+        <p>一侧墙布置久坐舒适的工作位，入口采光端安排沙发、扶手椅与茶几的会客角；两套功能沿进深分开，互不干扰。</p>
+      </div>
+      <div class="concept">
+        <div class="num">03</div>
+        <h3>水吧与收纳填满空隙</h3>
+        <p>餐边柜加墙面搁板组成饮品区，台面预留咖啡机位置；到顶书架、方格搁架与斗柜把墙面利用起来，零碎物件都有归属。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="views">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Main Views</div>
+      <h2>两个主视角</h2>
+      <p>站在房间正中，一头朝入口玻璃门、一头朝尽头小窗，还原真实空间比例与采光方向。</p>
+    </div>
+    <div class="dual">
+      <div class="view">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HxrobOouqovffzxEM8oc1Poknld" alt="入口玻璃门方向主视角">
+        <div class="cap"><h3>视角 A · 入口采光端</h3><p>会客沙发、茶几与扶手椅借玻璃门自然光；右侧为水吧餐边柜，左侧为工作书桌。</p></div>
+      </div>
+      <div class="view">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VDbobXP2boB97Ox0i3Tcb1IJnyR" alt="尽头小窗方向主视角">
+        <div class="cap"><h3>视角 B · 尽头收纳端</h3><p>整墙到顶书架与斗柜陈列收纳，右侧长书桌正对采光；角落布置落地绿植。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="zones">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Zones</div>
+      <h2>功能分区导览</h2>
+      <p>每个分区标注用途、区域预算与对应商品，点击清单末尾的链接可跳转宜家官网商品页。</p>
+    </div>
+
+    <div class="zone">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZxOUbqW2jonktjxdJ9QcFA5Andc" alt="工作区特写">
+      <div class="zone-body">
+        <div class="top"><h3>① 工作区</h3><div class="zone-budget">¥2,897.99</div></div>
+        <p class="use">久坐办公与居家学习的主位。书桌侧对入口光，避免正对窗户的逆光；人体工学椅配工作台灯，墙面壁灯补夜间照明。</p>
+        <ul class="zone-items">
+          <li><span class="nm">MITTZON 米特丛 书桌 160×80</span><span class="pr">¥1,299</span></li>
+          <li><span class="nm">ALEFJÄLL 阿勒夫耶 办公椅</span><span class="pr">¥1,499</span></li>
+          <li><span class="nm">FORSÅ 芙萨 工作台灯</span><span class="pr">¥99.99</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="zone">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ars7bNVr8oUgQOx6TCTcDYfHnQO" alt="会客休闲区特写">
+      <div class="zone-body">
+        <div class="top"><h3>② 会客休闲区</h3><div class="zone-budget">¥4,343.99</div></div>
+        <p class="use">靠入口采光端的放松与会客角。双人沙发加单人扶手椅围合圆形茶几，大地毯界定区域，落地灯与吊灯提供氛围照明。</p>
+        <ul class="zone-items">
+          <li><span class="nm">HEMLINGBY 汉林比 双人沙发</span><span class="pr">¥999</span></li>
+          <li><span class="nm">EKENÄSET 伊格塞特 扶手椅</span><span class="pr">¥999</span></li>
+          <li><span class="nm">BORGEBY 伯格比 圆形茶几</span><span class="pr">¥599</span></li>
+          <li><span class="nm">GLADOM 格拉登 托盘桌</span><span class="pr">¥99.99</span></li>
+          <li><span class="nm">RÖDARV 洛达夫 靠垫</span><span class="pr">¥149</span></li>
+          <li><span class="nm">LOHALS 鲁哈斯 平织地毯 200×300</span><span class="pr">¥999</span></li>
+          <li><span class="nm">ISJAKT 伊思雅 LED 落地阅读灯</span><span class="pr">¥499</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="zone">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X5FUbFYLuohMSDx5lQgcNqI3nxg" alt="收纳陈列区特写">
+      <div class="zone-body">
+        <div class="top"><h3>③ 收纳陈列区</h3><div class="zone-budget">¥2,795.00</div></div>
+        <p class="use">沿一面墙到顶布置，书籍、摆件与零碎杂物集中收纳。白色书架配黑褐方格搁架与六斗柜，兼顾展示与隐藏储物。</p>
+        <ul class="zone-items">
+          <li><span class="nm">BILLY 毕利 书架 80×28×202 ×3</span><span class="pr">¥1,197</span></li>
+          <li><span class="nm">KALLAX 卡莱克 搁架 112×112</span><span class="pr">¥599</span></li>
+          <li><span class="nm">MALM 马尔姆 六斗抽屉柜</span><span class="pr">¥999</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="zone">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MzqkbdXGeoqAoHxazbvcLkccnSf" alt="水吧饮品区特写">
+      <div class="zone-body">
+        <div class="top"><h3>④ 水吧饮品区</h3><div class="zone-budget">¥1,417.94</div></div>
+        <p class="use">餐边柜台面预留家用咖啡机位置（咖啡机需自行另配），台面摆放咖啡壶、杯具与保温瓶；上方搁板收纳杯具与网篮，花瓶点缀。</p>
+        <ul class="zone-items">
+          <li><span class="nm">VIHALS 维哈斯 餐边柜 140×37×75</span><span class="pr">¥999</span></li>
+          <li><span class="nm">BERGSHULT 贝利斯胡特 墙面搁板</span><span class="pr">¥99</span></li>
+          <li><span class="nm">UPPHETTA 乌普塔 咖啡壶 1L</span><span class="pr">¥59.99</span></li>
+          <li><span class="nm">PIGGÅL 皮格尔 大杯 2 只装</span><span class="pr">¥29.99</span></li>
+          <li><span class="nm">SLUKA 斯鲁卡 保温瓶 1.8L</span><span class="pr">¥99.99</span></li>
+          <li><span class="nm">PRODUKT 普洛达 打沫器</span><span class="pr">¥9.99</span></li>
+          <li><span class="nm">RISATORP 瑞沙托 网篮</span><span class="pr">¥39.99</span></li>
+          <li><span class="nm">KOPPARBJÖRK 蔻帕布约 花瓶 21cm</span><span class="pr">¥79.99</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="zone">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ars7bNVr8oUgQOx6TCTcDYfHnQO" alt="照明氛围特写">
+      <div class="zone-body">
+        <div class="top"><h3>⑤ 照明氛围</h3><div class="zone-budget">¥398.00</div></div>
+        <p class="use">在原有顶面轨道灯与吊灯基础上补充分区照明：会客/水吧上方一盏木色吊灯，沙发与书桌旁各设可定向的壁灯阅读灯。</p>
+        <ul class="zone-items">
+          <li><span class="nm">NYMÅNE 纽墨奈 壁灯/阅读灯</span><span class="pr">¥149</span></li>
+          <li><span class="nm">BUNKEFLO 邦克夫洛 吊灯 36</span><span class="pr">¥249</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="zone">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X5FUbFYLuohMSDx5lQgcNqI3nxg" alt="绿植与软装特写">
+      <div class="zone-body">
+        <div class="top"><h3>⑥ 绿植与软装</h3><div class="zone-budget">¥1,254.97</div></div>
+        <p class="use">两株落地大绿植填补角落，桌面小盆栽与花瓶过渡；窗帘柔化玻璃门光线，装饰画与画框沿挂画横杆布置。</p>
+        <ul class="zone-items">
+          <li><span class="nm">FEJKA 菲卡 安树 落地大株</span><span class="pr">¥299</span></li>
+          <li><span class="nm">FEJKA 菲卡 桂背竹</span><span class="pr">¥199</span></li>
+          <li><span class="nm">MUSKOTBLOMMA 花盆+盆托 ×2</span><span class="pr">¥59.98</span></li>
+          <li><span class="nm">FEJKA 菲卡 盆栽 3 件套</span><span class="pr">¥19.99</span></li>
+          <li><span class="nm">ANNAKAJSA 安娜卡萨 窗帘 2 幅</span><span class="pr">¥399</span></li>
+          <li><span class="nm">PJÄTTERYD 皮亚特 图片 70×50</span><span class="pr">¥129</span></li>
+          <li><span class="nm">RÖDALM 略达姆 画框 61×91</span><span class="pr">¥149</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="budget">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Budget</div>
+      <h2>预算总览</h2>
+      <p>按功能分区归集，价格为 2026-12-06 宜家中国官网非会员标价；会员价商品已在清单中标注。</p>
+    </div>
+    <div class="summary" id="summary"></div>
+  </div>
+</section>
+
+<section id="list">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Shopping List</div>
+      <h2>购买清单（按区域）</h2>
+      <p>每件商品附宜家官网链接，点击可跳转核对颜色、尺寸、库存与最新价格。</p>
+    </div>
+    <div id="groups"></div>
+    <div class="note">
+      <b>下单前请注意：</b>① 效果图为 AI 生成示意，家具款式、颜色以官网商品页为准；② 房间开间进深为照片估算，下单前请实测墙面可用长度、门洞与空调下沿高度；③ 宜家中国官网不含电动咖啡机，水吧台面预留的咖啡机位置需自行另配；④ 清单未含送货费与组装服务费，以下单时官网结算为准。
+    </div>
+  </div>
+</section>
+
+<footer>
+  方案生成于 2026-12-06 · 商品价格与库存以宜家中国官网实时信息为准 · 效果图仅作布局与风格示意
+</footer>
+
+<script>
+const ZONES = [
+  {id:"work", name:"① 工作区", budget:2897.99, items:[
+    {n:"MITTZON 米特丛 书桌", s:"160×80 厘米 · 胡桃木贴面/黑色", q:1, price:1299.00, url:"https://www.ikea.cn/cn/zh/p/mittzon-mi-te-cong-shu-zhuo-hu-tao-mu-tie-mian-hei-se-s09529129/"},
+    {n:"ALEFJÄLL 阿勒夫耶 办公椅", s:"哥兰 金棕色", q:1, price:1499.00, url:"https://www.ikea.cn/cn/zh/p/alefjaell-a-le-fu-ye-ban-gong-yi-ge-lan-jin-zong-se-20419983/"},
+    {n:"FORSÅ 芙萨 工作台灯", s:"镀镍", q:1, price:99.99, url:"https://www.ikea.cn/cn/zh/p/forsa-fu-sa-gong-zuo-deng-du-nie-90146791/"}
+  ]},
+  {id:"lounge", name:"② 会客休闲区", budget:4343.99, items:[
+    {n:"HEMLINGBY 汉林比 双人沙发", s:"邦斯塔 深褐色", q:1, price:999.00, url:"https://www.ikea.cn/cn/zh/p/hemlingby-han-lin-bi-shuang-ren-sha-fa-bang-si-ta-shen-he-se-10294281/"},
+    {n:"EKENÄSET 伊格塞特 扶手椅", s:"胡桃木纹/许兰达 浅米色", q:1, price:999.00, url:"https://www.ikea.cn/cn/zh/p/ekenaeset-yi-ge-sai-te-dan-ren-sha-fa-fu-shou-yi-hu-tao-mu-wen-xu-lan-da-qian-mi-se-40624336/"},
+    {n:"BORGEBY 伯格比 茶几", s:"圆形 · 桦木贴面", q:1, price:599.00, url:"https://www.ikea.cn/cn/zh/p/borgeby-bo-ge-bi-cha-ji-hua-mu-tie-mian-70449402/"},
+    {n:"GLADOM 格拉登 托盘桌", s:"45×53 · 深灰绿色", q:1, price:99.99, url:"https://www.ikea.cn/cn/zh/p/gladom-ge-la-deng-tuo-pan-zhuo-shen-hui-lu-se-50578452/"},
+    {n:"RÖDARV 洛达夫 靠垫", s:"40×65 厘米 · 多色", q:1, price:149.00, url:"https://www.ikea.cn/cn/zh/p/roedarv-luo-da-fu-kao-dian-duo-se-00339732/"},
+    {n:"LOHALS 鲁哈斯 平织地毯", s:"200×300 厘米 · 自然色", q:1, price:999.00, url:"https://www.ikea.cn/cn/zh/p/lohals-lu-ha-si-ping-zhi-di-tan-zi-ran-se-80277396/"},
+    {n:"ISJAKT 伊思雅 LED 落地阅读灯", s:"可调光 · 镀镍", q:1, price:499.00, url:"https://www.ikea.cn/cn/zh/p/isjakt-yi-si-ya-led-luo-di-deng-yue-du-deng-ke-diao-guang-de-du-nie-00459710/"}
+  ]},
+  {id:"storage", name:"③ 收纳陈列区", budget:2795.00, items:[
+    {n:"BILLY 毕利 书架", s:"80×28×202 厘米 · 白色", q:3, price:399.00, url:"https://www.ikea.cn/cn/zh/p/billy-bi-li-shu-jia-bai-se-00522047/"},
+    {n:"KALLAX 卡莱克 搁架单元", s:"112×112 厘米 · 黑褐色", q:1, price:599.00, url:"https://www.ikea.cn/cn/zh/p/kallax-qia-lai-ke-ge-jia-dan-yuan-hei-he-se-20482601/"},
+    {n:"MALM 马尔姆 六斗抽屉柜", s:"80×123 厘米 · 白色（会员价 ¥899）", q:1, price:999.00, url:"https://www.ikea.cn/cn/zh/p/malm-ma-er-mu-liu-dou-chou-ti-gui-bai-se-40354645/"}
+  ]},
+  {id:"bar", name:"④ 水吧饮品区", budget:1417.94, items:[
+    {n:"VIHALS 维哈斯 餐边柜", s:"140×37×75 厘米 · 白色", q:1, price:999.00, url:"https://www.ikea.cn/cn/zh/p/vihals-wei-ha-si-can-bian-gui-bai-se-10491719/"},
+    {n:"BERGSHULT 贝利斯胡特 搁板", s:"120×30 厘米 · 白色（会员价 ¥69.99）", q:1, price:99.00, url:"https://www.ikea.cn/cn/zh/p/bergshult-bei-li-si-hu-te-ge-ban-bai-se-10430504/"},
+    {n:"UPPHETTA 乌普塔 咖啡壶/茶壶", s:"1 公升 · 玻璃/不锈钢", q:1, price:59.99, url:"https://www.ikea.cn/cn/zh/p/upphetta-wu-pu-ta-ka-pei-hu-cha-hu-bo-li-bu-xiu-gang-80241388/"},
+    {n:"PIGGÅL 皮格尔 大杯", s:"30 厘升 · 2 只装", q:1, price:29.99, url:"https://www.ikea.cn/cn/zh/p/piggal-pi-ge-er-da-bei-bai-se-lu-se-30561829/"},
+    {n:"SLUKA 斯鲁卡 保温瓶", s:"1.8 公升 · 不锈钢", q:1, price:99.99, url:"https://www.ikea.cn/cn/zh/p/sluka-si-lu-qia-bao-wen-ping-bu-xiu-gang-30163463/"},
+    {n:"PRODUKT 普洛达 打沫器", s:"黑色", q:1, price:9.99, url:"https://www.ikea.cn/cn/zh/p/produkt-pu-luo-da-da-mo-qi-hei-se-70301165/"},
+    {n:"RISATORP 瑞沙托 网篮", s:"25×26×18 厘米 · 白色", q:1, price:39.99, url:"https://www.ikea.cn/cn/zh/p/risatorp-rui-sha-tuo-wang-lan-bai-se-60480544/"},
+    {n:"KOPPARBJÖRK 蔻帕布约 花瓶", s:"21 厘米 · 赭黄色", q:1, price:79.99, url:"https://www.ikea.cn/cn/zh/p/kopparbjoerk-kou-pa-bu-yue-hua-ping-chun-huang-se-70559551/"}
+  ]},
+  {id:"light", name:"⑤ 照明氛围", budget:398.00, items:[
+    {n:"NYMÅNE 纽墨奈 壁灯/阅读灯", s:"白色", q:1, price:149.00, url:"https://www.ikea.cn/cn/zh/p/nymane-niu-mo-nai-bi-deng-yue-du-deng-bai-se-60356988/"},
+    {n:"BUNKEFLO 邦克夫洛 吊灯", s:"36 厘米 · 白色/桦木", q:1, price:249.00, url:"https://www.ikea.cn/cn/zh/p/bunkeflo-bang-ke-fu-luo-diao-deng-bai-se-hua-mu-20488392/"}
+  ]},
+  {id:"green", name:"⑥ 绿植与软装", budget:1254.97, items:[
+    {n:"FEJKA 菲卡 人造盆栽 · 安树", s:"19 厘米 · 落地大株", q:1, price:299.00, url:"https://www.ikea.cn/cn/zh/p/fejka-fei-qia-ren-zao-pen-zai-zhi-wu-shi-nei-hu-wai-an-shu-90600875/"},
+    {n:"FEJKA 菲卡 人造盆栽 · 桂背竹", s:"19 厘米", q:1, price:199.00, url:"https://www.ikea.cn/cn/zh/p/fejka-fei-qia-ren-zao-pen-zai-zhi-wu-shi-nei-hu-wai-gui-bei-zhu-60615246/"},
+    {n:"MUSKOTBLOMMA 花盆和盆托", s:"15 厘米 · 赤陶", q:2, price:29.99, url:"https://www.ikea.cn/cn/zh/p/muskotblomma-mu-si-bu-long-zhuang-shi-yong-hua-pen-he-pen-tuo-shi-nei-hu-wai-chi-tao-90454893/"},
+    {n:"FEJKA 菲卡 人造盆栽 3 件套", s:"室内/户外 叶子", q:1, price:19.99, url:"https://www.ikea.cn/cn/zh/p/fejka-fei-qia-ren-zao-pen-zai-zhi-wu-3-jian-tao-shi-nei-hu-wai-ye-zi-90630066/"},
+    {n:"ANNAKAJSA 安娜卡萨 窗帘", s:"2 幅 · 145×250 · 米黄（会员价 ¥349）", q:1, price:399.00, url:"https://www.ikea.cn/cn/zh/p/annakajsa-an-nuo-qia-sa-chuang-lian-2-fu-mi-huang-se-dai-da-zhe-dai-50462791/"},
+    {n:"PJÄTTERYD 皮亚特 图片", s:"70×50 · 《睡莲》", q:1, price:129.00, url:"https://www.ikea.cn/cn/zh/p/pjaetteryd-pi-ya-te-tu-pian-shui-lian-1916-nian-1919-nian-80578907/"},
+    {n:"RÖDALM 略达姆 画框", s:"61×91 厘米 · 黑色", q:1, price:149.00, url:"https://www.ikea.cn/cn/zh/p/roedalm-lue-da-mu-hua-kuang-hei-se-90550111/"}
+  ]}
+];
+
+const fmt = n => "¥" + n.toLocaleString("zh-CN",{minimumFractionDigits:2, maximumFractionDigits:2});
+const total = ZONES.reduce((s,z)=>s+z.budget,0);
+const maxBudget = Math.max(...ZONES.map(z=>z.budget));
+
+// 预算总览
+const summary = document.getElementById("summary");
+summary.innerHTML = ZONES.map(z=>`
+  <div class="sum-row">
+    <span class="label">${z.name}</span>
+    <span class="bar"><i style="width:${(z.budget/maxBudget*100).toFixed(1)}%"></i></span>
+    <span class="val">${fmt(z.budget)}</span>
+  </div>`).join("") + `
+  <div class="sum-total"><span>整套方案合计（非会员价）</span><b>${fmt(total)}</b></div>`;
+
+// 分组清单
+const groups = document.getElementById("groups");
+groups.innerHTML = ZONES.map(z=>`
+  <div class="group">
+    <div class="group-head"><h3>${z.name}</h3><span>小计 ${fmt(z.budget)}</span></div>
+    <table>
+      <thead><tr>
+        <th>商品</th><th class="hide-sm">规格</th><th class="num">数量</th><th class="num">单价</th><th class="num">小计</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${z.items.map(it=>`
+          <tr>
+            <td><div class="pname">${it.n}</div></td>
+            <td class="hide-sm"><span class="pspec">${it.s}</span></td>
+            <td class="num">${it.q}</td>
+            <td class="num">${fmt(it.price)}</td>
+            <td class="num">${fmt(it.price*it.q)}</td>
+            <td><a class="link-btn" href="${it.url}" target="_blank" rel="noopener">官网链接</a></td>
+          </tr>`).join("")}
+      </tbody>
+    </table>
+  </div>`).join("");
+</script>
+</body>
+</html>

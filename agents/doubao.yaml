@@ -1,0 +1,7 @@
+interface:
+  display_name: "宜家样板间设计师"
+  short_description: "按房间照片出宜家方案、核实商品链接并生成样板间网页"
+  default_prompt: "使用 $ikea-room-stylist 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true
